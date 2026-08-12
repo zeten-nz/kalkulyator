@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EASY GAS — Ақлли нарх калькулятори · STAGSERVICE</title>
+<style>
+:root{--navy:#13294B;--deep:#0C1B33;--orange:#E8730C;--ice:#EAF1F9;--light:#F4F7FB;--mut:#5B7089;--line:#D7E0EB;--dark:#1A2B44;--warn:#FDF0E2;--red:#C0392B;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
+body{background:var(--light);color:var(--dark);}
+header{background:var(--deep);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.logo{font-size:22px;font-weight:bold;}.logo span{color:var(--orange);}
+header .sub{color:#B9C7DA;font-size:12px;}
+.kursbox{margin-left:auto;display:flex;align-items:center;gap:8px;background:#1B335A;padding:6px 12px;border-radius:8px;}
+.kursbox label{color:#B9C7DA;font-size:12px;}
+.kursbox input{width:90px;padding:5px 8px;border:none;border-radius:5px;font-size:14px;font-weight:bold;text-align:right;}
+.tabs{display:flex;gap:6px;padding:10px 20px 0;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.tab{padding:9px 16px;border:none;background:var(--light);color:var(--navy);font-size:13.5px;font-weight:bold;border-radius:8px 8px 0 0;cursor:pointer;}
+.tab.active{background:var(--navy);color:#fff;}
+main{padding:16px 20px;max-width:1250px;margin:0 auto;}
+.panel{display:none;}.panel.active{display:block;}
+.card{background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(19,41,75,.10);}
+h2{color:var(--navy);font-size:16px;margin-bottom:8px;}
+label{font-size:11.5px;color:var(--mut);display:block;margin-bottom:2px;}
+input,select{padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:13.5px;width:100%;}
+input:focus,select:focus{outline:2px solid var(--orange);}
+.row{display:flex;gap:10px;flex-wrap:wrap;}.row>div{flex:1;min-width:140px;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th{background:var(--navy);color:#fff;padding:7px 8px;text-align:left;position:sticky;top:0;z-index:2;}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tr:nth-child(even) td{background:var(--light);}
+td input[type=number]{padding:4px 6px;font-size:12.5px;text-align:right;width:70px;}
+.num{text-align:right;white-space:nowrap;}
+.price{font-weight:bold;color:var(--navy);}
+.btn{background:var(--orange);color:#fff;border:none;padding:9px 16px;border-radius:8px;font-size:13.5px;font-weight:bold;cursor:pointer;}
+.btn.navy{background:var(--navy);}.btn.ghost{background:var(--light);color:var(--navy);border:1px solid var(--line);}
+.btn.sm{padding:4px 10px;font-size:12px;}
+.total-box{background:var(--warn);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.total-box .v{font-size:24px;font-weight:bold;color:var(--orange);}
+.note{font-size:11.5px;color:var(--mut);margin-top:6px;}
+.warn{background:var(--warn);border-radius:8px;padding:9px 12px;font-size:12.5px;margin-bottom:12px;}
+.warn b{color:var(--orange);}
+.badge{display:inline-block;border-radius:10px;padding:1px 8px;font-size:10px;font-weight:bold;margin-right:5px;white-space:nowrap;}
+.b-eg{background:var(--ice);color:var(--navy);}
+.b-ee{background:#FDE9D9;color:#9A5B00;}
+.b-sv{background:#E6F4EA;color:#1E7A3C;}
+.b-in{background:#EFE6F7;color:#5E3B8A;}
+.del{background:none;border:none;color:var(--red);font-size:15px;cursor:pointer;}
+.results{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px;}
+.res-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px;}
+.res-item:hover{background:var(--ice);}
+.res-item .nm{flex:1;}
+.res-item .pr{font-weight:bold;color:var(--navy);white-space:nowrap;}
+.out-row{color:var(--red);text-decoration:line-through;}
+textarea{width:100%;height:110px;font-family:monospace;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:8px;}
+.scroll{max-height:62vh;overflow:auto;}
+.cat-td{background:var(--ice)!important;font-weight:bold;color:var(--navy);}
+.switch{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--navy);font-weight:bold;}
+.switch input{width:auto;}
+#printHead{display:none;}
+@media print{
+ header,.tabs,.no-print,.warn{display:none!important;}
+ body{background:#fff;} .card{box-shadow:none;border:none;padding:4px 0;}
+ .panel{display:none!important;} #panel-calc{display:block!important;}
+ #printHead{display:block;margin-bottom:10px;border-bottom:2px solid #000;padding-bottom:8px;}
+ .results{display:none;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">easy<span>gas</span></div>
+  <div>
+    <div style="font-weight:bold;">Ақлли нарх калькулятори · STAGSERVICE</div>
+    <div class="sub">297 позиция: Easy Gas прайс (01.08.2026) · East Energe/ADAX прайс (13.07.2026) · Хизмат нарх-куранти</div>
+  </div>
+  <div class="kursbox no-print"><label>USD курси<br>(cbu.uz)</label><input type="number" id="sKurs" value="12100"></div>
+</header>
+<div class="tabs no-print">
+  <button class="tab active" data-p="calc">🧮 Калькулятор</button>
+  <button class="tab" data-p="prod">🛒 Товарлар</button>
+  <button class="tab" data-p="serv">🔧 Хизматлар</button>
+  <button class="tab" data-p="set">⚙️ Созламалар</button>
+</div>
+<main>
+<div class="warn no-print"><b>Эслатма:</b> хизмат нарх-куранти «31.03.2026 гача амал қилади» деб ёзилган — янгисини тасдиқлатиб олинг. 2 та ҚҚС хатоси автоматик тузатилди (№27 → 89 600, №41 → 56 000). Товар нархлари — прайсдаги <b>сотиш нархи</b>, устама қўшилмайди.</div>
+
+<!-- КАЛЬКУЛЯТОР -->
+<div class="panel active" id="panel-calc">
+  <div class="card no-print">
+    <h2>Қидириш ва қўшиш</h2>
+    <div class="row">
+      <div style="flex:3;"><label>Ном, код ёки туркум бўйича ёзинг (масалан: «филтр», «STAG 300», «мой»)</label>
+        <input id="q" placeholder="Қидириш... (камида 2 ҳарф)" autocomplete="off"></div>
+      <div><label>Тури</label>
+        <select id="qType"><option value="">Барчаси</option><option value="EG">Товар — Easy Gas</option><option value="EE">Товар — ADAX</option><option value="SV">Сервис хизмати</option><option value="IN">Ўрнатиш иши</option></select></div>
+    </div>
+    <div class="results" id="results" style="display:none;"></div>
+  </div>
+  <div class="card">
+    <div id="printHead">
+      <div style="font-size:20px;font-weight:bold;">EASY GAS · STAGSERVICE — Буюртма варақаси</div>
+      <div id="printMeta" style="font-size:12px;margin-top:4px;"></div>
+    </div>
+    <h2>Буюртма варақаси</h2>
+    <div class="row no-print" style="margin-bottom:8px;">
+      <div><label>Сервис марказ</label><input id="cMarkaz"></div>
+      <div><label>Мижоз (исм, тел)</label><input id="cMijoz"></div>
+      <div><label>Автомобиль / VIN</label><input id="cAvto"></div>
+      <div style="max-width:130px;"><label>Сана</label><input id="cSana" type="date"></div>
+    </div>
+    <table>
+      <thead><tr><th>№</th><th>Номи</th><th class="num">Сони</th><th class="num">Нархи (сўм)</th><th class="num">Суммаси (сўм)</th><th class="no-print"></th></tr></thead>
+      <tbody id="cartBody"></tbody>
+    </table>
+    <div class="row" style="margin-top:10px;align-items:flex-end;">
+      <div style="max-width:160px;" class="no-print"><label>Чегирма % (макс <span id="maxDiscLbl"></span>%)</label><input type="number" id="fDisc" value="0" min="0"></div>
+      <div class="switch no-print"><input type="checkbox" id="qqsMode" checked><span>Хизматлар ҚҚС билан</span></div>
+      <div style="flex:2;"></div>
+    </div>
+    <div class="total-box" style="margin-top:10px;">
+      <div>
+        <div style="font-size:13px;">Товарлар: <b id="tProd">0</b> сўм · Хизматлар: <b id="tServ">0</b> сўм · Жами: <b id="tSum">0</b> сўм</div>
+        <div class="note">Чегирма: <span id="tDisc">0</span> сўм · якуний сумма 1 000 сўмгача юқорига яхлитланади</div>
+      </div>
+      <div class="v" id="tPay">0 сўм</div>
+    </div>
+    <div style="margin-top:10px;" class="no-print">
+      <button class="btn navy" onclick="printOrder()">🖨 Чоп этиш</button>
+      <button class="btn ghost" onclick="cart=[];renderCart()">Тозалаш</button>
+    </div>
+  </div>
+</div>
+
+<!-- ТОВАРЛАР -->
+<div class="panel" id="panel-prod">
+  <div class="card">
+    <h2>Товарлар базаси <span class="badge b-eg">Easy Gas</span><span class="badge b-ee">East Energe / ADAX</span></h2>
+    <div class="row no-print" style="margin-bottom:8px;">
+      <div><label>Қидириш</label><input id="pq" placeholder="ном / бренд / код"></div>
+      <div><label>Манба</label><select id="pSrc"><option value="">Барчаси</option><option>EASY GAS</option><option>EAST ENERGE (ADAX)</option></select></div>
+      <div><label>Туркум</label><select id="pCat"><option value="">Барчаси</option></select></div>
+    </div>
+    <div class="scroll"><table id="prodTbl">
+      <thead><tr><th>Код</th><th>Номи</th><th>Бренд</th><th class="num">USD</th><th class="num">Сўм</th><th class="no-print">Омборда</th><th class="no-print"></th></tr></thead>
+      <tbody></tbody></table></div>
+    <div class="note">Сўм нархи = USD × курс (прайсдаги қоида). «Омборда йўқ» белгиси қизил кўрсатади — прайс янгилангач қўлда белгиланади.</div>
+  </div>
+</div>
+
+<!-- ХИЗМАТЛАР -->
+<div class="panel" id="panel-serv">
+  <div class="card">
+    <h2>Сервис хизматлари нарх-куранти <span class="badge b-sv">сўмда</span></h2>
+    <div class="scroll"><table id="servTbl">
+      <thead><tr><th>№</th><th>Хизмат номи</th><th class="num">ҚҚСсиз</th><th class="num">ҚҚС билан</th><th>Вақт</th><th class="no-print"></th></tr></thead>
+      <tbody></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>Ўрнатиш ишлари <span class="badge b-in">USD да</span></h2>
+    <div class="scroll" style="max-height:40vh;"><table id="instTbl">
+      <thead><tr><th>№</th><th>Иш номи</th><th class="num">USD</th><th class="num">Ҳужжат билан USD</th><th class="num">Сўм</th><th class="no-print"></th></tr></thead>
+      <tbody></tbody></table></div>
+    <div class="note">«Ҳужжат билан» варианти алоҳида позиция сифатида қўшилади.</div>
+  </div>
+</div>
+
+<!-- СОЗЛАМАЛАР -->
+<div class="panel" id="panel-set">
+  <div class="card">
+    <h2>Созламалар</h2>
+    <div class="row">
+      <div><label>USD курси (сўм) — cbu.uz</label><input type="number" id="sKurs2" value="12100"></div>
+      <div><label>ҚҚС %</label><input type="number" id="sQQS" value="12"></div>
+      <div><label>Макс чегирма % (НАМУНА — тасдиқлансин)</label><input type="number" id="sDisc" value="10"></div>
+      <div><label>Яхлитлаш қадами (сўм)</label><input type="number" id="sRound" value="1000"></div>
+    </div>
+    <div class="note">Курс ўзгарса, барча USD нархлар автоматик қайта ҳисобланади (прайсдаги қоида: «сўмда кўрсатилган нархлар автомат тарзда ўзгаради»).</div>
+  </div>
+  <div class="card">
+    <h2>Маълумот манбалари</h2>
+    <table>
+      <tr><td>Сервис хизматлари (63 позиция)</td><td>EASY_GAS_Xizmat_narxlari_UZ.xlsx — «31.03.2026 гача» ⚠️ янгилаш керак</td></tr>
+      <tr><td>Ўрнатиш ишлари (13 позиция)</td><td>ўша файл, «Ўрнатиш нархлари» варағи (USD деб қабул қилинди)</td></tr>
+      <tr><td>Товарлар Easy Gas (158 позиция)</td><td>Easy Gas PRICE 01.08.2026.xlsx (курс 12 100)</td></tr>
+      <tr><td>Товарлар East Energe/ADAX (63 позиция)</td><td>East Energe PRICE 13.07.2026.xlsx (курс 12 100)</td></tr>
+      <tr><td>Тузатилган хатолар</td><td>№27: 78 400 → 89 600 сўм; №41: 560 000 → 56 000 сўм (ҚҚС = ×1,12)</td></tr>
+    </table>
+  </div>
+  <div class="card no-print">
+    <h2>Нархлар ва белгиларни сақлаш / юклаш (JSON)</h2>
+    <button class="btn navy" onclick="exportJSON()">Нусха олиш</button>
+    <button class="btn ghost" onclick="importJSON()">Жойлаш</button>
+    <textarea id="jsonArea" style="margin-top:8px;"></textarea>
+  </div>
+</div>
+</main>
+
+<script>
+const DATA = {"kurs": 12100, "services": [{"code": "S01", "cat": "Бензоклапан, газ клапани", "name": "Электромагнит газ клапанини алмаштириш", "qqssiz": 70000, "qqs": 78400, "time": "30 дақиқа", "out": false}, {"code": "S02", "cat": "Бензоклапан, газ клапани", "name": "Электромагнит бензоклапанни алмаштириш", "qqssiz": 50000, "qqs": 56000, "time": "30 дақиқа", "out": false}, {"code": "S03", "cat": "Сизишларни бартараф этиш", "name": "Тўлдириш қурилмасида газ сизишини бартараф этиш (1 нуқта)", "qqssiz": 40000, "qqs": 44800, "time": "30 дақиқа", "out": false}, {"code": "S04", "cat": "Сизишларни бартараф этиш", "name": "Расход вентилида газ сизишини бартараф этиш (1 нуқта)", "qqssiz": 60000, "qqs": 67200, "time": "1 соат", "out": false}, {"code": "S05", "cat": "Сизишларни бартараф этиш", "name": "Совутиш суюқлиги сизишини бартараф этиш (1 нуқта)", "qqssiz": 50000, "qqs": 56000, "time": "30 дақиқа", "out": false}, {"code": "S06", "cat": "Сизишларни бартараф этиш", "name": "Совутиш суюқлиги сизишини бартараф этиш, юқори мураккабликда (1 нуқта)", "qqssiz": 80000, "qqs": 89600, "time": "1 соат", "out": false}, {"code": "S07", "cat": "Сизишларни бартараф этиш", "name": "Газопроводнинг барча уланишларини герметикликка текшириш", "qqssiz": 30000, "qqs": 33600, "time": "10 дақиқа", "out": false}, {"code": "S08", "cat": "Вентиллар", "name": "Мультиклапанни алмаштириш", "qqssiz": 200000, "qqs": 224000, "time": "1,5 соат", "out": false}, {"code": "S09", "cat": "Вентиллар", "name": "Тескари клапан вентилини таъмирлаш (Метан)", "qqssiz": 80000, "qqs": 89600, "time": "1 соат", "out": false}, {"code": "S10", "cat": "Вентиллар", "name": "Тескари клапан вентилини алмаштириш (Метан)", "qqssiz": 200000, "qqs": 224000, "time": "1 соат", "out": false}, {"code": "S11", "cat": "Вентиллар", "name": "Тўлдириш вентилини таъмирлаш (Метан)", "qqssiz": 80000, "qqs": 89600, "time": "30 дақиқа", "out": false}, {"code": "S12", "cat": "Вентиллар", "name": "Тўлдириш вентилини алмаштириш (Метан)", "qqssiz": 80000, "qqs": 89600, "time": "30 дақиқа", "out": false}, {"code": "S13", "cat": "Вентиллар", "name": "ВЗУ ўрнатиш / ВЗУни лючокка ўрнатиш", "qqssiz": 80000, "qqs": 89600, "time": "30 дақиқа", "out": false}, {"code": "S14", "cat": "Баллонлар", "name": "Газ баллонини алмаштириш (пропан)", "qqssiz": 200000, "qqs": 224000, "time": "60 дақиқа", "out": false}, {"code": "S15", "cat": "Баллонлар", "name": "Газ баллонини алмаштириш (метан)", "qqssiz": 200000, "qqs": 224000, "time": "90 дақиқа", "out": false}, {"code": "S16", "cat": "Баллонлар", "name": "Баллон креплениесини (тасма билан) алмаштириш", "qqssiz": 200000, "qqs": 224000, "time": "1 соат", "out": false}, {"code": "S17", "cat": "Баллонлар", "name": "Баллон таглигини алмаштириш (метан)", "qqssiz": 200000, "qqs": 224000, "time": "1 соат", "out": false}, {"code": "S18", "cat": "Баллонлар", "name": "Пайвандлаш (1 жой)", "qqssiz": 50000, "qqs": 56000, "time": "10 дақиқа", "out": false}, {"code": "S19", "cat": "Редуктор, карбюратор", "name": "Редукторни СО, СН таркиби бўйича созлаш, II авлод", "qqssiz": 30000, "qqs": 33600, "time": "10 дақиқа", "out": false}, {"code": "S20", "cat": "Редуктор, карбюратор", "name": "Редуктор рем-комплектини алмаштириш, СНГ ва СПГ, IV авлод", "qqssiz": 250000, "qqs": 280000, "time": "1 соат", "out": false}, {"code": "S21", "cat": "Редуктор, карбюратор", "name": "Редуктор рем-комплектини алмаштириш, СНГ ва СПГ, II авлод", "qqssiz": 200000, "qqs": 224000, "time": "1 соат", "out": false}, {"code": "S22", "cat": "Редуктор, карбюратор", "name": "Редукторни алмаштириш", "qqssiz": 200000, "qqs": 224000, "time": "1 соат", "out": false}, {"code": "S23", "cat": "Газопровод", "name": "Газопроводни таъмирлаш (сизишни бартараф этиш)", "qqssiz": 50000, "qqs": 56000, "time": "20 дақиқа", "out": false}, {"code": "S24", "cat": "Газопровод", "name": "Газопроводни алмаштириш", "qqssiz": 80000, "qqs": 89600, "time": "30 дақиқа", "out": false}, {"code": "S25", "cat": "Газопровод", "name": "Газопроводни тор шароитда таъмирлаш", "qqssiz": 100000, "qqs": 112000, "time": "1 соат", "out": false}, {"code": "S26", "cat": "Газопровод", "name": "Секциялараро трубка тайёрлаш (1 нуқта)", "qqssiz": 50000, "qqs": 56000, "time": "30 дақиқа", "out": false}, {"code": "S27", "cat": "Электр проводка", "name": "Переключатель электр проводкасини монтаж қилиш", "qqssiz": 80000, "qqs": 89600, "time": "30 дақиқа", "out": false}, {"code": "S28", "cat": "Электр проводка", "name": "Ёқилғи (газ) захира кўрсаткичи манометри электр проводкасини монтаж қилиш", "qqssiz": 50000, "qqs": 56000, "time": "20 дақиқа", "out": false}, {"code": "S29", "cat": "Электр проводка", "name": "Электр проводка носозлигини аниқлаш", "qqssiz": 80000, "qqs": 89600, "time": "30 дақиқа", "out": false}, {"code": "S30", "cat": "Электр проводка", "name": "Эмуляторни монтаж қилиш", "qqssiz": 70000, "qqs": 78400, "time": "30 дақиқа", "out": false}, {"code": "S31", "cat": "Таъмир, монтаж", "name": "Совутиш суюқлиги шлангини монтаж қилиш", "qqssiz": 50000, "qqs": 56000, "time": "15 дақиқа", "out": false}, {"code": "S32", "cat": "Таъмир, монтаж", "name": "Миксерни (аралаштиргич) алмаштириш ёки ўрнатиш", "qqssiz": 50000, "qqs": 56000, "time": "20 дақиқа", "out": false}, {"code": "S33", "cat": "Таъмир, монтаж", "name": "Газ узатиш шлангини алмаштириш", "qqssiz": 30000, "qqs": 33600, "time": "15 дақиқа", "out": false}, {"code": "S34", "cat": "Таъмир, монтаж", "name": "Ҳарорат датчигини алмаштириш", "qqssiz": 30000, "qqs": 33600, "time": "15 дақиқа", "out": false}, {"code": "S35", "cat": "Таъмир, монтаж", "name": "Ўт олдириш шамини алмаштириш (1 дона)", "qqssiz": 20000, "qqs": 22400, "time": "10 дақиқа", "out": false}, {"code": "S36", "cat": "Таъмир, монтаж", "name": "Ўт олдириш шамини мураккаб шароитда алмаштириш (1 дона)", "qqssiz": 30000, "qqs": 33600, "time": "30 дақиқа", "out": false}, {"code": "S37", "cat": "Таъмир, монтаж", "name": "Шам зазорини созлаш (1 дона)", "qqssiz": 20000, "qqs": 22400, "time": "15 дақиқа", "out": false}, {"code": "S38", "cat": "Таъмир, монтаж", "name": "Ўт олдириш моменти илгарилашини созлаш (трамблёр)", "qqssiz": 50000, "qqs": 56000, "time": "15 дақиқа", "out": false}, {"code": "S39", "cat": "Таъмир, монтаж", "name": "Ўт олдириш бурчаги илгарилашини электрон созлаш (прошивка)", "qqssiz": 200000, "qqs": 224000, "time": "15 дақиқа", "out": false}, {"code": "S40", "cat": "IV авлод", "name": "ЭБУ диагностикаси", "qqssiz": 50000, "qqs": 56000, "time": "15 дақиқа", "out": false}, {"code": "S41", "cat": "IV авлод", "name": "ЭБУни созлаш", "qqssiz": 50000, "qqs": 56000, "time": "15 дақиқа", "out": false}, {"code": "S42", "cat": "IV авлод", "name": "IV авлод ўрнатмаси электр проводкаси носозлигини аниқлаш", "qqssiz": 50000, "qqs": 56000, "time": "30 дақиқа", "out": false}, {"code": "S43", "cat": "IV авлод", "name": "4 цилиндрли авто газ форсункаларини тозалаш", "qqssiz": 100000, "qqs": 112000, "time": "30 дақиқа", "out": false}, {"code": "S44", "cat": "IV авлод", "name": "6 цилиндрли авто газ форсункаларини тозалаш", "qqssiz": 120000, "qqs": 134400, "time": "30 дақиқа", "out": false}, {"code": "S45", "cat": "IV авлод", "name": "Фильтрни алмаштириш (1 дона)", "qqssiz": 30000, "qqs": 33600, "time": "15 дақиқа", "out": false}, {"code": "S46", "cat": "IV авлод", "name": "Капот остидаги ГБУни алмаштириш, II авлод", "qqssiz": 200000, "qqs": 224000, "time": "1 соат", "out": false}, {"code": "S47", "cat": "IV авлод", "name": "Капот остидаги ГБУни алмаштириш, GDI, IV авлод, 4 цилиндрли авто", "qqssiz": 1200000, "qqs": 1344000, "time": "3 соат", "out": false}, {"code": "S48", "cat": "IV авлод", "name": "Капот остидаги ГБУни алмаштириш, IV авлод, 4 цилиндрли авто", "qqssiz": 400000, "qqs": 448000, "time": "2 соат", "out": false}, {"code": "S49", "cat": "IV авлод", "name": "Капот остидаги ГБУни алмаштириш, IV авлод, 6 цилиндрли авто", "qqssiz": 700000, "qqs": 784000, "time": "3 соат", "out": false}, {"code": "S50", "cat": "IV авлод", "name": "СПГ газ баллонини опрессовка ва герметиклик/ишончлилик синови (30л–100л)", "qqssiz": 700000, "qqs": 784000, "time": "2 соат", "out": false}, {"code": "S51", "cat": "Сервис хизматлари", "name": "Клапанларни созлаш", "qqssiz": 200000, "qqs": 224000, "time": "2 соат", "out": false}, {"code": "S52", "cat": "Сервис хизматлари", "name": "Электрик хизматлари", "qqssiz": 250000, "qqs": 280000, "time": "1 соат", "out": false}, {"code": "S53", "cat": "Сервис хизматлари", "name": "Турбокомпрессор таъмири хизматлари", "qqssiz": 300000, "qqs": 336000, "time": "3 соат", "out": false}, {"code": "S54", "cat": "Сервис хизматлари", "name": "Ўт олдириш тизимини таъмирлаш", "qqssiz": 200000, "qqs": 224000, "time": "2 соат", "out": false}, {"code": "S55", "cat": "Сервис хизматлари", "name": "ГРМ ва натяжительни алмаштириш", "qqssiz": 100000, "qqs": 112000, "time": "1 соат", "out": false}, {"code": "S56", "cat": "Сервис хизматлари", "name": "Двигатель головкасини йиғма ҳолда таъмирлаш", "qqssiz": 3200000, "qqs": 3584000, "time": "48 соат", "out": false}, {"code": "S57", "cat": "Сервис хизматлари", "name": "Двигатель головкасини йиғма ҳолда алмаштириш", "qqssiz": 3000000, "qqs": 3360000, "time": "48 соат", "out": false}, {"code": "S58", "cat": "Сервис хизматлари", "name": "Мойни алмаштириш", "qqssiz": 55000, "qqs": 61600, "time": "30 дақиқа", "out": false}, {"code": "S59", "cat": "Сервис хизматлари", "name": "Мой фильтрини алмаштириш", "qqssiz": 35000, "qqs": 39200, "time": "30 дақиқа", "out": false}, {"code": "S60", "cat": "Сервис хизматлари", "name": "Двигатель головкаси прокладкасини алмаштириш", "qqssiz": 100000, "qqs": 112000, "time": "2 соат", "out": false}, {"code": "S61", "cat": "Сервис хизматлари", "name": "Ўт олдириш катушкасини алмаштириш", "qqssiz": 65000, "qqs": 72800, "time": "2 соат", "out": false}, {"code": "S62", "cat": "Сервис хизматлари", "name": "Сцепление диски, выжимной ва корзинани алмаштириш", "qqssiz": 450000, "qqs": 504000, "time": "2 соат", "out": false}, {"code": "S63", "cat": "Сервис хизматлари", "name": "Трамблёрни алмаштириш", "qqssiz": 65000, "qqs": 72800, "time": "1 соат", "out": false}], "install": [{"code": "U01", "cat": "Ўрнатиш ишлари", "name": "Ўрнатиш (Go Fast/Uztronic/KME JET)", "usd": 35, "usd_doc": 45, "out": false}, {"code": "U02", "cat": "Ўрнатиш ишлари", "name": "Ўрнатиш (Go Fast/Uztronic/KME JET) + Variator", "usd": 65, "usd_doc": 75, "out": false}, {"code": "U03", "cat": "Ўрнатиш ишлари", "name": "Ўрнатиш (Q Next/Dynex)", "usd": 95, "usd_doc": 105, "out": false}, {"code": "U04", "cat": "Ўрнатиш ишлари", "name": "Ўрнатиш (Q MAX 300-6/300-8/KME/ADAX)", "usd": 110, "usd_doc": 120, "out": false}, {"code": "U05", "cat": "Ўрнатиш ишлари", "name": "Ўрнатиш (STAG/KME _GDI)", "usd": 150, "usd_doc": 160, "out": false}, {"code": "U06", "cat": "Ўрнатиш ишлари", "name": "Ўрнатиш (STAG/KME _Газодизель)", "usd": 130, "usd_doc": 140, "out": false}, {"code": "U07", "cat": "Ўрнатиш ишлари", "name": "СПГ газ баллонини опрессовка ва герметиклик/ишончлилик синови (30л–100л)", "usd": 10, "usd_doc": 20, "out": false}, {"code": "U08", "cat": "Ўрнатиш ишлари", "name": "Ўрнатиш (Shinmeray) CNG", "usd": 30, "usd_doc": 35, "out": false}, {"code": "U09", "cat": "Ўрнатиш ишлари", "name": "Қўшимча баллон", "usd": 25, "usd_doc": 35, "out": false}, {"code": "U10", "cat": "Ўрнатиш ишлари", "name": "Қўшимча баллон (бензобакни ўзгартириш билан)", "usd": 50, "usd_doc": null, "out": false}, {"code": "U11", "cat": "Ўрнатиш ишлари", "name": "Капот остидаги ГБУни алмаштириш, GDI, IV авлод, 4 цилиндрли авто", "usd": 95, "usd_doc": null, "out": false}, {"code": "U12", "cat": "Ўрнатиш ишлари", "name": "Капот остидаги ГБУни алмаштириш, IV авлод, 4 цилиндрли авто", "usd": 35, "usd_doc": null, "out": false}, {"code": "U13", "cat": "Ўрнатиш ишлари", "name": "Капот остидаги ГБУни алмаштириш, IV авлод, 6 цилиндрли авто", "usd": 60, "usd_doc": null, "out": false}], "products": [{"code": "EG001", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG-200 GoFast-4", "usd": 73, "out": false}, {"code": "EG002", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG-200 GoFast-4 LED 600", "usd": 77, "out": false}, {"code": "EG003", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG-200 GoFast-4 LED 600 OBD NEW", "usd": 90, "out": false}, {"code": "EG004", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG 400-4 B3 VE/-/- FPC Малибу", "usd": 316, "out": false}, {"code": "EG005", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG 400-4 B4 VE/-/-", "usd": 330, "out": false}, {"code": "EG006", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG 400-6 VE/-/- Каптива Треблезир", "usd": 365, "out": false}, {"code": "EG007", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника STAG 400-6 VE/-/- A3 FPR", "usd": 380, "out": false}, {"code": "EG008", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG 400-8 VE/-/- FPS", "usd": 490, "out": false}, {"code": "EG009", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника STAG 400-8 NISSAN (ISE-VK) VE/-/- PS-04", "usd": 500, "out": false}, {"code": "EG010", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника STAG 400-8 A2 ET3V8 VE/-/-", "usd": 480, "out": false}, {"code": "EG011", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Электроника STAG 500-4 BASIC VU/-/- NEW", "usd": 364, "out": false}, {"code": "EG012", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Электроника STAG 500-4 BASIC VU/-/- ISR", "usd": 409, "out": false}, {"code": "EG013", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника STAG-4 QNEXT PLUS VU/-/- + CT-04AT", "usd": 120, "out": false}, {"code": "EG014", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG 300-8 QMAX PLUS", "usd": 220, "out": false}, {"code": "EG015", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG 300-8 QMAX BASIC", "usd": 200, "out": false}, {"code": "EG016", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG 300-6 QMAX BASIC", "usd": 175, "out": false}, {"code": "EG017", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Эликтроника SET STAG 300-6 QMAX PLUS", "usd": 200, "out": false}, {"code": "EG018", "src": "EASY GAS", "cat": "Elektronika", "brand": "STAG", "name": "Электроника STAG DIESEL-6 LT", "usd": 550, "out": false}, {"code": "EG019", "src": "EASY GAS", "cat": "Elektronika", "brand": "KME", "name": "Эликтроника:KME ELEKTRONIKA NEVO-SKY DIRECT 4 CYL Стандарт", "usd": 230, "out": false}, {"code": "EG020", "src": "EASY GAS", "cat": "Elektronika", "brand": "KME", "name": "Эликтроника:KME ELEKTRONIKA NEVO-SKY DIRECT 4 CYL RL", "usd": 240, "out": false}, {"code": "EG021", "src": "EASY GAS", "cat": "Elektronika", "brand": "KME", "name": "Эликтроника:KME ELEKTRONIKA NEVO-SKY DUAL 4 CYL R/RL Стандарт", "usd": 280, "out": false}, {"code": "EG022", "src": "EASY GAS", "cat": "Elektronika", "brand": "KME", "name": "Эликтроника:KME ELEKTRONIKA NEVO-SKY DUAL 4 CYL RL/RL", "usd": 290, "out": false}, {"code": "EG023", "src": "EASY GAS", "cat": "Elektronika", "brand": "KME", "name": "Эликтроника:KME ELEKTRONIKA NEVO-SKY MAX 4 CYL (PANEL DG7 RGB)", "usd": 127, "out": false}, {"code": "EG024", "src": "EASY GAS", "cat": "Elektronika", "brand": "KME", "name": "Эликтроника:KME ELEKTRONIKA NEVO-SKY JET 6 CYL (PANEL DG7 RGB)", "usd": 155, "out": false}, {"code": "EG025", "src": "EASY GAS", "cat": "Elektronika", "brand": "KME", "name": "Эликтроника:KME ELEKTRONIKA NEVO-SKY JET 8 CYL (PANEL DG7 RGB)", "usd": 161, "out": false}, {"code": "EG026", "src": "EASY GAS", "cat": "Minikit", "brand": "STAG", "name": "Миникит AC QN40039 (STAG-4 QNEXT PLUS VU/-/ACW02_EX+F) +CT04 BEZ WPG UZB", "usd": 161, "out": false}, {"code": "EG027", "src": "EASY GAS", "cat": "Minikit", "brand": "LOVATO", "name": "MiniKit Lovato+injektor", "usd": 128, "out": false}, {"code": "EG028", "src": "EASY GAS", "cat": "Minikit", "brand": "LANDIRENZO", "name": "MiniKit Landrenzo+injektor", "usd": 128, "out": false}, {"code": "EG029", "src": "EASY GAS", "cat": "Minikit", "brand": "STAG", "name": "Миникит: MINIKIT AC MF60060", "usd": 2000, "out": false}, {"code": "EG030", "src": "EASY GAS", "cat": "Forsunka", "brand": "STAG", "name": "Форсунки AC W01 4-CYL KPL EXPORT M UZ", "usd": 33, "out": false}, {"code": "EG031", "src": "EASY GAS", "cat": "Forsunka", "brand": "STAG", "name": "Форсунки AC W01 3-CYL KPL EXPORT M UZ", "usd": 31, "out": false}, {"code": "EG032", "src": "EASY GAS", "cat": "Forsunka", "brand": "STAG", "name": "Форсунки AC W031 3-CYL KPL EXPORT M UZ", "usd": 46.5, "out": false}, {"code": "EG033", "src": "EASY GAS", "cat": "Forsunka", "brand": "STAG", "name": "Форсунки AC W031 4-CYL KPL EXPORT M UZ", "usd": 57, "out": false}, {"code": "EG034", "src": "EASY GAS", "cat": "Forsunka", "brand": "STAG", "name": "Форсунки AC W03 3-CYL KPL EXPORT M UZ", "usd": 41, "out": false}, {"code": "EG035", "src": "EASY GAS", "cat": "Forsunka", "brand": "STAG", "name": "Форсунки AC W02 4-CYL KPL EXPORT M UZ", "usd": 46, "out": false}, {"code": "EG036", "src": "EASY GAS", "cat": "Forsunka", "brand": "KME", "name": "Фарсунка:KME WTRYSKIWACZ FENIX 3 CYL", "usd": 50, "out": false}, {"code": "EG037", "src": "EASY GAS", "cat": "Forsunka", "brand": "KME", "name": "Фарсунка:KME WTRYSKIWACZ FENIX 4 CYL", "usd": 67, "out": false}, {"code": "EG038", "src": "EASY GAS", "cat": "Forsunka", "brand": "RAIL", "name": "Фарсунка AVI IG7 DAKOTA 3CIL LPG/CNG 1 OHM", "usd": 48, "out": false}, {"code": "EG039", "src": "EASY GAS", "cat": "Forsunka", "brand": "RAIL", "name": "Фарсунка AVI IG7 DAKOTA 4CIL LPG/CNG 1 OHM", "usd": 54, "out": false}, {"code": "EG040", "src": "EASY GAS", "cat": "Reduktor", "brand": "STAG", "name": "Редуктор AC R02", "usd": 46, "out": false}, {"code": "EG041", "src": "EASY GAS", "cat": "Reduktor", "brand": "STAG", "name": "Редуктор R02 DPI Турбо", "usd": 60, "out": false}, {"code": "EG042", "src": "EASY GAS", "cat": "Reduktor", "brand": "STAG", "name": "Редуктор R01 250E", "usd": 80, "out": false}, {"code": "EG043", "src": "EASY GAS", "cat": "Reduktor", "brand": "STAG", "name": "Reduktor R14 CNG Stag Без вазврат ставка 0%", "usd": 20, "out": false}, {"code": "EG044", "src": "EASY GAS", "cat": "Reduktor", "brand": "TOMASETTO", "name": "Редуктор Tomasetto AT 09 LPG RGAT3890V NORDIC avs", "usd": 40.5, "out": false}, {"code": "EG045", "src": "EASY GAS", "cat": "Reduktor", "brand": "TOMASETTO", "name": "Редуктор Tomasetto AT 09 LPG RGAT3890V NORDIC XP 180 kW Янги версия", "usd": 50, "out": false}, {"code": "EG046", "src": "EASY GAS", "cat": "Reduktor", "brand": "TOMASETTO", "name": "Редуктор Tomasetto AT 12 CNG EVO RMAT 4200", "usd": 56, "out": false}, {"code": "EG047", "src": "EASY GAS", "cat": "Reduktor", "brand": "TOMASETTO", "name": "Редуктор Tomasetto AT 20 CNG RMAT 4100", "usd": 44, "out": false}, {"code": "EG048", "src": "EASY GAS", "cat": "Reduktor", "brand": "TOMASETTO", "name": "Редуктор Tomasetto AT 04 CNG 100", "usd": 60, "out": false}, {"code": "EG049", "src": "EASY GAS", "cat": "Reduktor", "brand": "TOMASETTO", "name": "Редуктор TOMASETTO АТ04 Super (италия) CNG", "usd": 70, "out": false}, {"code": "EG050", "src": "EASY GAS", "cat": "Reduktor", "brand": "LOVATO", "name": "Редуктор RGJ UHP II FKM PACKED REDUCER Лаватто 350kW", "usd": 90, "out": false}, {"code": "EG051", "src": "EASY GAS", "cat": "Reduktor", "brand": "LANDIRENZO", "name": "Редуктор CN04 CNG REGULATOR LR PAK + imp poten. 3 пок Ландирензо", "usd": 40, "out": false}, {"code": "EG052", "src": "EASY GAS", "cat": "Reduktor", "brand": "LANDIRENZO", "name": "Редуктор REG.NG2 HD-8 w/GSVI TES 8бар на 24в LANDIRENZO", "usd": 495, "out": false}, {"code": "EG053", "src": "EASY GAS", "cat": "Reduktor", "brand": "TOMASETTO", "name": "Редуктор LPG Regulator AT07 140 HP Tomasetto", "usd": 46, "out": false}, {"code": "EG054", "src": "EASY GAS", "cat": "Reduktor", "brand": "TOMASETTO", "name": "Редуктор LPG Regulator AT07 100 HP Tomasetto", "usd": 44, "out": false}, {"code": "EG055", "src": "EASY GAS", "cat": "Shlang", "brand": "FAGUMIT", "name": "Шланг тосольный fi 8 мм (по 50 м)", "usd": 2, "out": false}, {"code": "EG056", "src": "EASY GAS", "cat": "Shlang", "brand": "FAGUMIT", "name": "Шланг резиновый FAGUMIT 5 (бухты по 50 м)", "usd": 1.8, "out": false}, {"code": "EG057", "src": "EASY GAS", "cat": "Shlang", "brand": "FAGUMIT", "name": "Шланг резиновый вакумный FAGUMIT 4 (бухты по 50 м)", "usd": 1, "out": false}, {"code": "EG058", "src": "EASY GAS", "cat": "Shlang", "brand": "FAGUMIT", "name": "Шланг газовый LPG/CNG 11 мм (по 50 м)", "usd": 3, "out": false}, {"code": "EG059", "src": "EASY GAS", "cat": "Shlang", "brand": "FAGUMIT", "name": "Шланг (Тосол) 15 мм (бухта по 50 м)", "usd": 2.8, "out": false}, {"code": "EG060", "src": "EASY GAS", "cat": "Shlang", "brand": "FAGUMIT", "name": "Шланг (Тосол) 16 мм (бухта по 50 м)", "usd": 3, "out": false}, {"code": "EG061", "src": "EASY GAS", "cat": "Shlang", "brand": "FAGUMIT", "name": "Шланг газовый LPG/CNG 16 мм (по 50 м)", "usd": 3.5, "out": false}, {"code": "EG062", "src": "EASY GAS", "cat": "Filtr", "brand": "KME", "name": "Филтир многаразивие Полестер:FILTRY FAZY LOTNEJ KME 779 12/12", "usd": 10, "out": false}, {"code": "EG063", "src": "EASY GAS", "cat": "Filtr", "brand": "KME", "name": "Филтир многаразивие Полестер:FILTRY FAZY LOTNEJ KME 779 12/12x12", "usd": 12, "out": false}, {"code": "EG064", "src": "EASY GAS", "cat": "Filtr", "brand": "STAG", "name": "Филтир многаразивие Полестер FILTER GF01 STAG", "usd": 11, "out": false}, {"code": "EG065", "src": "EASY GAS", "cat": "Filtr", "brand": "STAG", "name": "Филтир многаразивие Стекловалакно GAS FILTER C01 STAG", "usd": 12, "out": false}, {"code": "EG066", "src": "EASY GAS", "cat": "Filtr", "brand": "EASY GAS", "name": "Фильтр Многоразовые палестр Filter BLASTER 12/12 EASY GAS", "usd": 8, "out": false}, {"code": "EG067", "src": "EASY GAS", "cat": "Filtr", "brand": "EASY GAS", "name": "Филтир аднаразовие Filter FL01S 12/12 EASY GAS", "usd": 1, "out": false}, {"code": "EG068", "src": "EASY GAS", "cat": "Filtr", "brand": "STAG", "name": "Филтир аднаразовие FILTER CZA.F779/C/12/12 STAG", "usd": 1.4, "out": false}, {"code": "EG069", "src": "EASY GAS", "cat": "Filtr", "brand": "STAG", "name": "Филтир аднаразовие FILTER CZA.F779/C/12/12*12 STAG", "usd": 3, "out": false}, {"code": "EG070", "src": "EASY GAS", "cat": "Filtr", "brand": "CERTOOLS", "name": "Фильтр аднаразовие Бумага версии и выпуска 12/12 CERTOOLS", "usd": 2, "out": false}, {"code": "EG071", "src": "EASY GAS", "cat": "Filtr", "brand": "CERTOOLS", "name": "Фильтр аднаразовие Бульпрен версии и выпуска 12/12 CERTOOLS", "usd": 2, "out": false}, {"code": "EG072", "src": "EASY GAS", "cat": "Filtr", "brand": "EASY GAS", "name": "Филтир аднаразовие Стекловолокно Filter FL01S 12/12 FG EASY GAS", "usd": 2.4, "out": false}, {"code": "EG073", "src": "EASY GAS", "cat": "Filtr", "brand": "EASY GAS", "name": "Филтир аднаразовие Полиэстер Filter FL01SP 12/12 EASY GAS", "usd": 2, "out": false}, {"code": "EG074", "src": "EASY GAS", "cat": "Filtr", "brand": "EASY GAS", "name": "Фильтр Filter TMSP 01 C AT09 Тамасетто с салингом", "usd": 0.7, "out": false}, {"code": "EG075", "src": "EASY GAS", "cat": "Filtr", "brand": "STAG", "name": "FILTER FOR R02 редуктор с салингом", "usd": 1.5, "out": false}, {"code": "EG076", "src": "EASY GAS", "cat": "Filtr", "brand": "STAG", "name": "Патирон филтир Полестер FILTER INSERT CI-275-3 VA STAG", "usd": 1.6, "out": false}, {"code": "EG077", "src": "EASY GAS", "cat": "Filtr", "brand": "STAG", "name": "Патирон филтир Стекло валакно FILTER INSERT CI-275-2 STAG", "usd": 3.3, "out": false}, {"code": "EG078", "src": "EASY GAS", "cat": "Rem/komplekt", "brand": "STAG", "name": "Рем кам R14 (Polsha) CNG", "usd": 9, "out": false}, {"code": "EG079", "src": "EASY GAS", "cat": "Rem/komplekt", "brand": "TOMASETTO", "name": "Рем/к-т TOMASETTO АТ09 3850 Alaska (Italiya) LPG", "usd": 10, "out": false}, {"code": "EG080", "src": "EASY GAS", "cat": "Rem/komplekt", "brand": "TOMASETTO", "name": "Рим кам Tomasetto AT 09 LPG Nordik RGAT 2085V", "usd": 10, "out": false}, {"code": "EG081", "src": "EASY GAS", "cat": "Rem/komplekt", "brand": "TOMASETTO", "name": "Рем/к-т TOMASETTO АТ 12 3800 (Italiya) CNG", "usd": 10, "out": false}, {"code": "EG082", "src": "EASY GAS", "cat": "Rem/komplekt", "brand": "STAG", "name": "Рем/к-т R02 (Polsha) LPG", "usd": 10, "out": false}, {"code": "EG083", "src": "EASY GAS", "cat": "Rem/komplekt", "brand": "STAG", "name": "Ремкомпл. редуктора RO1 250", "usd": 13, "out": false}, {"code": "EG084", "src": "EASY GAS", "cat": "Rem/komplekt", "brand": "STAG", "name": "Ремкомпл. редуктора RO3", "usd": 12, "out": false}, {"code": "EG085", "src": "EASY GAS", "cat": "Rem/komplekt", "brand": "STAG", "name": "Рем/к-т АС W01 форсунка", "usd": 6, "out": false}, {"code": "EG086", "src": "EASY GAS", "cat": "Rem/komplekt", "brand": "STAG", "name": "Рем/к-т АС W02 форсунка", "usd": 8, "out": false}, {"code": "EG087", "src": "EASY GAS", "cat": "Rem/komplekt", "brand": "UZBEKISTAN", "name": "Резинка на балон (к-т 4шт)", "usd": 0.5, "out": false}, {"code": "EG088", "src": "EASY GAS", "cat": "EBU blok", "brand": "STAG", "name": "Блок CONTROLLER STAG 200 GoFast", "usd": 45, "out": false}, {"code": "EG089", "src": "EASY GAS", "cat": "EBU blok", "brand": "STAG", "name": "Блок Easy First by STAG", "usd": 35.5, "out": false}, {"code": "EG090", "src": "EASY GAS", "cat": "EBU blok", "brand": "STAG", "name": "Блок CONTROLLER STAG 200 GoFast Б/У", "usd": 25, "out": false}, {"code": "EG091", "src": "EASY GAS", "cat": "Datchik", "brand": "STAG", "name": "МАП PS-04 MAX", "usd": 26, "out": false}, {"code": "EG092", "src": "EASY GAS", "cat": "Datchik", "brand": "STAG", "name": "Уривин газа LPG", "usd": 5, "out": false}, {"code": "EG093", "src": "EASY GAS", "cat": "Datchik", "brand": "STAG", "name": "Темпиратурние дачик редуктор", "usd": 2.5, "out": false}, {"code": "EG094", "src": "EASY GAS", "cat": "Aksessuar", "brand": "STAG", "name": "BLUETOON NEXT", "usd": 49, "out": false}, {"code": "EG095", "src": "EASY GAS", "cat": "Aksessuar", "brand": "STAG", "name": "Юзби кабил СТАГ", "usd": 25, "out": false}, {"code": "EG096", "src": "EASY GAS", "cat": "Aksessuar", "brand": "STAG", "name": "Переключател GoFast LED", "usd": 8, "out": false}, {"code": "EG097", "src": "EASY GAS", "cat": "Aksessuar", "brand": "STAG", "name": "Переключател LED 600", "usd": 12, "out": false}, {"code": "EG098", "src": "EASY GAS", "cat": "Aksessuar", "brand": "STAG", "name": "STAG AFR", "usd": 200, "out": false}, {"code": "EG099", "src": "EASY GAS", "cat": "Aksessuar", "brand": "STAG", "name": "Сканер SCANNER SXC 1011", "usd": 150, "out": false}, {"code": "EG100", "src": "EASY GAS", "cat": "Aksessuar", "brand": "STAG", "name": "Ремонтние клуч R01 Редуктор", "usd": 6, "out": false}, {"code": "EG101", "src": "EASY GAS", "cat": "Aksessuar", "brand": "ATIKER", "name": "Троечник водяной T-pipes T 19/16 ATR", "usd": 1.4, "out": false}, {"code": "EG102", "src": "EASY GAS", "cat": "Aksessuar", "brand": "LOVATO", "name": "Обогреватель газа LOVATTO (Италия)", "usd": 30, "out": false}, {"code": "EG103", "src": "EASY GAS", "cat": "Aksessuar", "brand": "STAG", "name": "Обогреватель редуктор R14", "usd": 25, "out": false}, {"code": "EG104", "src": "EASY GAS", "cat": "Aksessuar", "brand": "STAG", "name": "Электромагнитный клапан газовый VALTEK", "usd": 12, "out": false}, {"code": "EG105", "src": "EASY GAS", "cat": "Aksessuar", "brand": "STAG", "name": "Variator TAP 03/01 Stag", "usd": 75, "out": false}, {"code": "EG106", "src": "EASY GAS", "cat": "Multiklapan", "brand": "TOMASETTO", "name": "Multivalve AT00 Sprint h.220/225- 30° tor +ВЗУ", "usd": 25, "out": false}, {"code": "EG107", "src": "EASY GAS", "cat": "Multiklapan", "brand": "TOMASETTO", "name": "Multivalve AT00 Sprint h.200/204- 30° tor +ВЗУ", "usd": 25, "out": false}, {"code": "EG108", "src": "EASY GAS", "cat": "Multiklapan", "brand": "TOMASETTO", "name": "Multivalve AT00 Sprint d.315- 30° cyl +ВЗУ", "usd": 25, "out": false}, {"code": "EG109", "src": "EASY GAS", "cat": "Multiklapan", "brand": "TOMASETTO", "name": "Multivalve AT00 Sprint h.220/225- 30° tor Extra +ВЗУ Виход газа д8", "usd": 27.5, "out": false}, {"code": "EG110", "src": "EASY GAS", "cat": "Multiklapan", "brand": "TOMASETTO", "name": "Multivalve AT00 Sprint h.200/204- 30° tor Extra +ВЗУ Виход газа д8", "usd": 27.5, "out": false}, {"code": "EG111", "src": "EASY GAS", "cat": "Multiklapan", "brand": "TOMASETTO", "name": "Multivalve AT00 Sprint d.315- 30° cyl Extra +ВЗУ Виход газа д8", "usd": 27.5, "out": false}, {"code": "EG112", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель: 660730001 KIT MV AT02 LR TOR H270-30", "usd": 22, "out": false}, {"code": "EG113", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель:MVAT0093.1 Sprint H240/250-0°", "usd": 22, "out": false}, {"code": "EG114", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель: 660500000 Lovato D250/30°", "usd": 22, "out": false}, {"code": "EG115", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель: 660000459 KIT MV LOV 01 H300-30°TOR", "usd": 22, "out": false}, {"code": "EG116", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель: 660000213 XMV AT00 Sprint H180/190-0° TOR. w/o f.", "usd": 22, "out": false}, {"code": "EG117", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель: 660745001 MVAT02 LR TOR H240/250-0 w/ACC", "usd": 22, "out": false}, {"code": "EG118", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель: 660830001 MV AT02 LR H270-30 TOR", "usd": 22, "out": false}, {"code": "EG119", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель: 660000414 KIT MV305 III CYL D300-0°", "usd": 22, "out": false}, {"code": "EG120", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин KIT MV305 LR H200 0° RSA out Ø8 D-Full", "usd": 22, "out": false}, {"code": "EG121", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин KIT MV305 LR H240-30° DP RSA s/ACC.", "usd": 22, "out": false}, {"code": "EG122", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "KIT MV305 III LR D290-20 GM MY15.75 №660000800 Д315", "usd": 22, "out": false}, {"code": "EG123", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин KIT MV305 III LR H200-0 TOR. wo REF/HARN", "usd": 22, "out": false}, {"code": "EG124", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин MV R67/00 244/30° CLAS.A CILIND. MV 3172", "usd": 22, "out": false}, {"code": "EG125", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин KIT MV305 III LR H180-0° 2F RSA", "usd": 22, "out": false}, {"code": "EG126", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель: 660000041 KIT MV305 III CYL D200-90°", "usd": 22, "out": false}, {"code": "EG127", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин 660000465 XKIT MV LOV-T 00 H270-0°", "usd": 22, "out": false}, {"code": "EG128", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель: 660000043 KIT MV305 III CYL D270-90°", "usd": 22, "out": false}, {"code": "EG129", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель: 660000006 XKIT MV305 III LR CYL D360-0 wo ACC.", "usd": 22, "out": false}, {"code": "EG130", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин : 660404000 модель: KIT MV305 III LR H270-30LF GM", "usd": 22, "out": false}, {"code": "EG131", "src": "EASY GAS", "cat": "Multiklapan", "brand": "LOVATO", "name": "Мултиклапин модель 660592000 LANDIRENZO LR H270/30", "usd": 22, "out": false}, {"code": "EG132", "src": "EASY GAS", "cat": "Plastik trubka va fitinglar", "brand": "FARO", "name": "Пластиковая трупка FARO LPG 6mm", "usd": 1.8, "out": false}, {"code": "EG133", "src": "EASY GAS", "cat": "Plastik trubka va fitinglar", "brand": "FARO", "name": "Пластиковая трупка FARO LPG 8mm", "usd": 2.4, "out": false}, {"code": "EG134", "src": "EASY GAS", "cat": "Plastik trubka va fitinglar", "brand": "FARO", "name": "Фитинг ФАРО 6д углавое", "usd": 1.9, "out": false}, {"code": "EG135", "src": "EASY GAS", "cat": "Plastik trubka va fitinglar", "brand": "FARO", "name": "Фитинг ФАРО 6д примое", "usd": 1.8, "out": false}, {"code": "EG136", "src": "EASY GAS", "cat": "Plastik trubka va fitinglar", "brand": "FARO", "name": "Фитинг ФАРО 8д угилавое", "usd": 2.2, "out": false}, {"code": "EG137", "src": "EASY GAS", "cat": "Plastik trubka va fitinglar", "brand": "FARO", "name": "Фитинг ФАРО 8д примое", "usd": 2, "out": false}, {"code": "EG138", "src": "EASY GAS", "cat": "Shtutserlar", "brand": "STAG", "name": "Колектор штуцер Тракер на трупку M10X1 / O6", "usd": 1.7, "out": false}, {"code": "EG139", "src": "EASY GAS", "cat": "Shtutserlar", "brand": "STAG", "name": "Трупка пластик на калектор Тракер COLLECTOR CONNECTOR CABLE – O6", "usd": 1.95, "out": false}, {"code": "EG140", "src": "EASY GAS", "cat": "Shtutserlar", "brand": "STAG", "name": "Калектор Штутсер Каптива бакавое вихид", "usd": 1, "out": false}, {"code": "EG141", "src": "EASY GAS", "cat": "Shtutserlar", "brand": "STAG", "name": "Калектор Штутсер Тракер 6 д 6", "usd": 1.2, "out": false}, {"code": "EG142", "src": "EASY GAS", "cat": "Shtutserlar", "brand": "STAG", "name": "Колибратор Фарсуник W01 W02 W03 W31 W04 W05", "usd": 70, "out": false}, {"code": "EG143", "src": "EASY GAS", "cat": "Emulatorlar", "brand": "STAG", "name": "Эмулатор дачика ниского давления FPE-A", "usd": 25, "out": false}, {"code": "EG144", "src": "EASY GAS", "cat": "Emulatorlar", "brand": "STAG", "name": "Эмулатор Дачик високого давления FPC", "usd": 30, "out": false}, {"code": "EG145", "src": "EASY GAS", "cat": "Emulatorlar", "brand": "STAG", "name": "Эмулатор бинзинивие фарсуник ISR", "usd": 45, "out": false}, {"code": "EG146", "src": "EASY GAS", "cat": "Emulatorlar", "brand": "STAG", "name": "Эмулатор насоса високого давления HPPE", "usd": 17, "out": false}, {"code": "EG147", "src": "EASY GAS", "cat": "CNG kranlar", "brand": "OMB", "name": "Заправичние винтел ITALIYA OMB CNG", "usd": 10, "out": false}, {"code": "EG148", "src": "EASY GAS", "cat": "CNG kranlar", "brand": "OMB", "name": "Кран на боллон CNG FILL.VALVE OMB MOON 1 1/8-12 UNF-2A Резба примой 688000002", "usd": 20, "out": false}, {"code": "EG149", "src": "EASY GAS", "cat": "CNG kranlar", "brand": "OMB", "name": "Кран на баллон CNG CYLINDER VALVE LOV-0 W28.8 M12x1 NP Резба конус 688000009", "usd": 20, "out": false}, {"code": "EG150", "src": "EASY GAS", "cat": "CNG kranlar", "brand": "OMB", "name": "Кран на баллон XVALV.BOMB.OMB MOON CP EL. M12x1 V45 Резба конус 688000045", "usd": 20, "out": false}, {"code": "EG151", "src": "EASY GAS", "cat": "CNG kranlar", "brand": "OMB", "name": "Кран на баллон VALVE CNG TANK EMER VBE 541 (R110) Резба конус", "usd": 20, "out": false}, {"code": "EG152", "src": "EASY GAS", "cat": "LPG kranlari", "brand": "TOMASETTO", "name": "ВЗУ Италия MVAT3302.2TP", "usd": 6, "out": false}, {"code": "EG153", "src": "EASY GAS", "cat": "Reklama materiallari", "brand": "EASY GAS", "name": "Форма STAG SERVIC кастум брук 2", "usd": 22, "out": false}, {"code": "EG154", "src": "EASY GAS", "cat": "Reklama materiallari", "brand": "EASY GAS", "name": "Накитка STAG SERVIC Поткапот багаж", "usd": 15, "out": false}, {"code": "EG155", "src": "EASY GAS", "cat": "Reklama materiallari", "brand": "EASY GAS", "name": "Свитир STAG Кашмир", "usd": 11.7, "out": false}, {"code": "EG156", "src": "EASY GAS", "cat": "Reklama materiallari", "brand": "EASY GAS", "name": "Жилетка STAG Кашмир", "usd": 9.5, "out": false}, {"code": "EG157", "src": "EASY GAS", "cat": "Reklama materiallari", "brand": "EASY GAS", "name": "Часи 10 STAG SERVIC", "usd": 3, "out": false}, {"code": "EG158", "src": "EASY GAS", "cat": "Reklama materiallari", "brand": "EASY GAS", "name": "Ветровка Куртка STAG", "usd": 16, "out": false}, {"code": "EE001", "src": "EAST ENERGE (ADAX)", "cat": "Elektronika", "brand": "", "name": "ЭБУ ECU ADAX Kit Dynex MP 48 with OBD АКСИЯ 10+1", "usd": 62, "out": false}, {"code": "EE002", "src": "EAST ENERGE (ADAX)", "cat": "Elektronika", "brand": "", "name": "ЭБУ ADAX UzTronic 32 4CYL АКСИЯ 5+1", "usd": 65, "out": false}, {"code": "EE003", "src": "EAST ENERGE (ADAX)", "cat": "Elektronika", "brand": "", "name": "ЭБУ ADAX UzTronic 32 4CYL OBD АКСИЯ 10+1", "usd": 80, "out": false}, {"code": "EE004", "src": "EAST ENERGE (ADAX)", "cat": "Elektronika", "brand": "", "name": "ЭБУ ECU ADAX Kit OctronPRO SONET 48 pin", "usd": 90, "out": false}, {"code": "EE005", "src": "EAST ENERGE (ADAX)", "cat": "Elektronika", "brand": "", "name": "ЭБУ KME NEVO-SKY DIRECT 4 CYL PS-CCT6-5,5 Bar Мадел 2 стандарт", "usd": 225, "out": false}, {"code": "EE006", "src": "EAST ENERGE (ADAX)", "cat": "Elektronika", "brand": "", "name": "ЭБУ KME NEVO-SKY DIRECT 4 CYL PS-CCT6-5,5 Bar Мадел 3", "usd": 250, "out": false}, {"code": "EE007", "src": "EAST ENERGE (ADAX)", "cat": "Forsunka", "brand": "", "name": "Фарсунка Injector ADAX TEZ-PRO 3 cyl", "usd": 19, "out": false}, {"code": "EE008", "src": "EAST ENERGE (ADAX)", "cat": "Forsunka", "brand": "", "name": "Фарсунка Injector ADAX TEZ-PRO 4 cyl", "usd": 23, "out": false}, {"code": "EE009", "src": "EAST ENERGE (ADAX)", "cat": "Reduktor", "brand": "", "name": "Редуктор KME (KPL) KME MUSTANG S6 FI6", "usd": 55, "out": false}, {"code": "EE010", "src": "EAST ENERGE (ADAX)", "cat": "Reduktor", "brand": "", "name": "Редуктор KME (KPL) KME MUSTANG S8 FI8", "usd": 60, "out": false}, {"code": "EE011", "src": "EAST ENERGE (ADAX)", "cat": "Reduktor", "brand": "", "name": "Редуктор KME (KPL) KME SILVER S6 VALTEK FI6", "usd": 75, "out": false}, {"code": "EE012", "src": "EAST ENERGE (ADAX)", "cat": "Reduktor", "brand": "", "name": "Редуктор KME (KPL) KME GOLT VALTEK FI8", "usd": 90, "out": false}, {"code": "EE013", "src": "EAST ENERGE (ADAX)", "cat": "Reduktor", "brand": "", "name": "Редуктор KME (KPL) KME EXTREME VALTEK FI8", "usd": 130, "out": false}, {"code": "EE014", "src": "EAST ENERGE (ADAX)", "cat": "Reduktor", "brand": "", "name": "Редуктор ADAX NORD AR-10", "usd": 17, "out": false}, {"code": "EE015", "src": "EAST ENERGE (ADAX)", "cat": "Reduktor", "brand": "", "name": "Редуктор ADAX CNG REDUKTOR-AR01", "usd": 24, "out": false}, {"code": "EE016", "src": "EAST ENERGE (ADAX)", "cat": "Reduktor", "brand": "", "name": "Reducer AR 03 JY03 CNG (4cyl)", "usd": 24, "out": false}, {"code": "EE017", "src": "EAST ENERGE (ADAX)", "cat": "Reduktor", "brand": "", "name": "Reducer AR 03 SUPER JY03 CNG (8cyl)", "usd": 26, "out": false}, {"code": "EE018", "src": "EAST ENERGE (ADAX)", "cat": "Variator", "brand": "", "name": "Вариатор KME WARIATOR TAPO DIGITAL", "usd": 70, "out": false}, {"code": "EE019", "src": "EAST ENERGE (ADAX)", "cat": "Variator", "brand": "", "name": "Вариатор KME WARIATOR TAPO ANALOG", "usd": 75, "out": false}, {"code": "EE020", "src": "EAST ENERGE (ADAX)", "cat": "Variator", "brand": "", "name": "Вариатор ADAX WARIATOR IGNIX DIGITAL", "usd": 30, "out": false}, {"code": "EE021", "src": "EAST ENERGE (ADAX)", "cat": "Variator", "brand": "", "name": "Вариатор ADAX WARIATOR IGNIX ANALOG", "usd": 35, "out": false}, {"code": "EE022", "src": "EAST ENERGE (ADAX)", "cat": "Emulator", "brand": "", "name": "Эмулятор KME EMULATOR ZAWORU POMPY EZP1-2 Ohm", "usd": 81, "out": false}, {"code": "EE023", "src": "EAST ENERGE (ADAX)", "cat": "Emulator", "brand": "", "name": "Эмулятор KME EMULATOR ZAWORU POMPY EZP1-2 Ohm", "usd": 87, "out": false}, {"code": "EE024", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Колца на Переключател DG7 RGB", "usd": 9.5, "out": false}, {"code": "EE025", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Колца на переключател KME PIERŚCIEŃ MOCUJĄCY PANEL STEROWANIA DG5 TREND/DG7 RGB", "usd": 9.5, "out": false}, {"code": "EE026", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Тройник на фарсунку KME TRÓJNIK Z ZAPINKĄ (FI 12) MODUŁOWEGO ŁĄCZENIA WTRYSKIWACZY FENIX", "usd": 1.6, "out": false}, {"code": "EE027", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Тройник на Форсунку FENIX", "usd": 1.6, "out": false}, {"code": "EE028", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Переключатель ADAX 3 пок+Манометр", "usd": 10, "out": false}, {"code": "EE029", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Переключателе ADAX DG7 RGB", "usd": 5, "out": false}, {"code": "EE030", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Рем кам Фарсунка TEZ PRO", "usd": 5, "out": false}, {"code": "EE031", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Котушка клапан ADAX CNG REDUCER -AR01", "usd": 8, "out": false}, {"code": "EE032", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Температурные дачек на редуктор", "usd": 2.5, "out": false}, {"code": "EE033", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Уровень Газа LPG", "usd": 5, "out": false}, {"code": "EE034", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Мап ADAX 5.5 бар", "usd": 10, "out": false}, {"code": "EE035", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Юзби Кабил Универсал ADAX", "usd": 20, "out": false}, {"code": "EE036", "src": "EAST ENERGE (ADAX)", "cat": "Ehtiyot qismlar", "brand": "", "name": "Ветровка Куртка ADAX", "usd": 13, "out": false}, {"code": "EE037", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон SINOMA bay ADAX CNG D406 90l +Клапаном SA QF-T1", "usd": 200, "out": false}, {"code": "EE038", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон SINOMA bay ADAX CNG D356 65l Клапаном SA QF-T1", "usd": 155, "out": false}, {"code": "EE039", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-600mm*180mm (38L)", "usd": 98, "out": false}, {"code": "EE040", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-600mm*200mm (42L) NEW!", "usd": 100, "out": false}, {"code": "EE041", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-600mm*220mm (47L) NEW!", "usd": 102, "out": false}, {"code": "EE042", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-600mm*225mm (48L) NEW!", "usd": 104, "out": false}, {"code": "EE043", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-630mm*180mm (43L) NEW!", "usd": 100, "out": false}, {"code": "EE044", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-630mm*240mm (56L) NEW!", "usd": 107, "out": false}, {"code": "EE045", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-650mm*180mm (47L) NEW!", "usd": 108, "out": false}, {"code": "EE046", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-720mm*180mm (54L) NEW!", "usd": 112, "out": false}, {"code": "EE047", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-720mm*200mm (61L) NEW!", "usd": 120, "out": false}, {"code": "EE048", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-720mm*225mm (72L) NEW!", "usd": 125, "out": false}, {"code": "EE049", "src": "EAST ENERGE (ADAX)", "cat": "Ballonlar LPG/CNG", "brand": "", "name": "Баллон LPG ADAX TOROIDAL TANK-720mm*270mm (89L) NEW!", "usd": 150, "out": false}, {"code": "EE050", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Моторное Масло STAG SAE 5W-30 API SN/CF 200L нал.169.4 пл.0,847", "usd": 673, "out": false}, {"code": "EE051", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Моторное Масло STAG SAE 10W-40 API SN/CF 200L нал.170 пл.0,850", "usd": 619, "out": false}, {"code": "EE052", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Моторное масло Stag Oil SAE 10W-40 API SN/CF ACEA A3/B4 4 L", "usd": 15.5, "out": false}, {"code": "EE053", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Моторное масло Stag Oil SAE 5W-40 API SN/CF ACEA A3/B4 4 L", "usd": 16.4, "out": false}, {"code": "EE054", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Моторное масло Stag Oil SAE 5W-30 API SN/CF ACEA A3/B4 4 L", "usd": 16.3, "out": false}, {"code": "EE055", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Моторное масло Stag Oil SAE 0W-20 API SP ACEA C5/C6 4L", "usd": 17.4, "out": false}, {"code": "EE056", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Антифриз ТОSOL FORSAJ 40 (-30) по 5кг", "usd": 6.14, "out": false}, {"code": "EE057", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Антифриз ТОSOL FORSAJ 40 (-30) по 1 кг", "usd": 1.29, "out": false}, {"code": "EE058", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Антифриз STAG GREEN G11 (-40) по 5 кг", "usd": 6.18, "out": false}, {"code": "EE059", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Антифриз STAG GREEN G11 (-40) по 1 кг", "usd": 1.31, "out": false}, {"code": "EE060", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Антифриз STAG BLUE G11 (-40) по 5 кг", "usd": 6.18, "out": false}, {"code": "EE061", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Антифриз STAG RED G 12 + (-45) по 10 кг", "usd": 14.98, "out": false}, {"code": "EE062", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Антифриз STAG RED G 12 + (-45) по 5кг", "usd": 7.5, "out": false}, {"code": "EE063", "src": "EAST ENERGE (ADAX)", "cat": "Moy va antifriz", "brand": "", "name": "Антифриз STAG RED G 12+ (-45) по 1 кг", "usd": 1.66, "out": false}]};
+let cart = [];
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("ru-RU");
+const S = () => ({kurs:+$("sKurs").value||0, qqs:(+$("sQQS").value||12)/100, disc:+$("sDisc").value||0, round:+$("sRound").value||1000});
+const ceilR = (x, st) => Math.ceil(x/st)*st;
+
+// unified item registry
+function allItems(){
+  const s = S(); const out = [];
+  DATA.products.forEach(p => out.push({code:p.code, type:p.code.startsWith("EG")?"EG":"EE",
+    name:p.name, cat:p.cat, brand:p.brand||"", usd:p.usd, out:p.out,
+    price: p.usd * s.kurs}));
+  DATA.services.forEach(v => out.push({code:v.code, type:"SV", name:v.name, cat:v.cat, brand:"", usd:null, out:v.out,
+    price: $("qqsMode").checked ? Math.round(v.qqssiz*(1+s.qqs)) : v.qqssiz}));
+  DATA.install.forEach(i => {
+    out.push({code:i.code, type:"IN", name:i.name, cat:i.cat, brand:"", usd:i.usd, out:i.out, price:i.usd*s.kurs});
+    if(i.usd_doc) out.push({code:i.code+"D", type:"IN", name:i.name+" (ҳужжат билан)", cat:i.cat, brand:"", usd:i.usd_doc, out:i.out, price:i.usd_doc*s.kurs});
+  });
+  return out;
+}
+const byCode = code => allItems().find(x=>x.code===code);
+const BDG = {EG:'<span class="badge b-eg">Easy Gas</span>', EE:'<span class="badge b-ee">ADAX</span>',
+             SV:'<span class="badge b-sv">Хизмат</span>', IN:'<span class="badge b-in">Ўрнатиш</span>'};
+
+/* tabs */
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active"); $("panel-"+t.dataset.p).classList.add("active");
+});
+
+/* search */
+function norm(s){return (s||"").toLowerCase().replace(/ё/g,"е");}
+function doSearch(){
+  const q = norm($("q").value.trim()); const ft = $("qType").value;
+  const box = $("results");
+  if(q.length < 2){ box.style.display="none"; box.innerHTML=""; return; }
+  const terms = q.split(/\s+/);
+  let hits = allItems().filter(it => {
+    if(ft && it.type!==ft) return false;
+    const hay = norm(it.name+" "+it.cat+" "+it.brand+" "+it.code);
+    return terms.every(t => hay.includes(t));
+  }).slice(0, 40);
+  box.innerHTML = hits.length ? hits.map(it =>
+    `<div class="res-item ${it.out?'out-row':''}" onclick="addByCode('${it.code}')">
+      ${BDG[it.type]}<span class="nm">${it.name}${it.usd!==null?` <span style="color:var(--mut);font-size:11px;">($${it.usd})</span>`:""}</span>
+      <span class="pr">${fmt(it.price)} сўм</span></div>`).join("")
+    : '<div class="res-item">Топилмади</div>';
+  box.style.display = "block";
+}
+$("q").oninput = doSearch; $("qType").onchange = doSearch;
+
+function addByCode(code){
+  const it = byCode(code);
+  if(it.out && !confirm("Бу позиция «омборда йўқ» деб белгиланган. Барибир қўшилсинми?")) return;
+  const ex = cart.find(c=>c.code===code);
+  if(ex) ex.qty++; else cart.push({code, qty:1});
+  $("q").value=""; $("results").style.display="none";
+  renderCart();
+}
+function delItem(i){cart.splice(i,1); renderCart();}
+function setQty(i,v){cart[i].qty=Math.max(1,+v||1); renderCart();}
+
+function renderCart(){
+  const s = S(); const tb = $("cartBody"); tb.innerHTML = "";
+  let sumP = 0, sumS = 0;
+  cart.forEach((c,i)=>{
+    const it = byCode(c.code); if(!it) return;
+    const sm = it.price * c.qty;
+    if(it.type==="SV"||it.type==="IN") sumS += sm; else sumP += sm;
+    tb.insertAdjacentHTML("beforeend", `<tr>
+      <td>${i+1}</td><td>${BDG[it.type]}${it.name}</td>
+      <td class="num"><input type="number" value="${c.qty}" min="1" onchange="setQty(${i},this.value)"></td>
+      <td class="num">${fmt(it.price)}</td><td class="num price">${fmt(sm)}</td>
+      <td class="no-print"><button class="del" onclick="delItem(${i})">✕</button></td></tr>`);
+  });
+  let disc = Math.min(+$("fDisc").value||0, s.disc); $("fDisc").value = disc; $("maxDiscLbl").textContent = s.disc;
+  const sum = sumP + sumS, dsum = sum*disc/100;
+  $("tProd").textContent = fmt(sumP); $("tServ").textContent = fmt(sumS);
+  $("tSum").textContent = fmt(sum); $("tDisc").textContent = fmt(dsum);
+  $("tPay").textContent = (sum>0 ? fmt(ceilR(sum-dsum, s.round)) : "0") + " сўм";
+}
+$("fDisc").onchange = renderCart; $("qqsMode").onchange = () => {renderCart(); renderServ();};
+
+/* products tab */
+function renderProdCats(){
+  const src = $("pSrc").value;
+  const cats = [...new Set(DATA.products.filter(p=>!src||p.src===src).map(p=>p.cat))].sort();
+  $("pCat").innerHTML = '<option value="">Барчаси</option>' + cats.map(c=>`<option>${c}</option>`).join("");
+}
+function renderProd(){
+  const s = S(); const q = norm($("pq").value.trim()); const src = $("pSrc").value; const cat = $("pCat").value;
+  const tb = $("prodTbl").querySelector("tbody"); tb.innerHTML = "";
+  let cur = "";
+  DATA.products.forEach(p => {
+    if(src && p.src!==src) return;
+    if(cat && p.cat!==cat) return;
+    if(q && !norm(p.name+" "+p.brand+" "+p.code).includes(q)) return;
+    const key = p.src+" — "+p.cat;
+    if(key!==cur){ cur=key; tb.insertAdjacentHTML("beforeend",`<tr><td colspan="7" class="cat-td">${key}</td></tr>`); }
+    tb.insertAdjacentHTML("beforeend", `<tr class="${p.out?'out-row':''}">
+      <td>${p.code}</td><td>${p.name}</td><td>${p.brand}</td>
+      <td class="num">${p.usd}</td><td class="num price">${fmt(p.usd*s.kurs)}</td>
+      <td class="no-print" style="text-align:center;"><input type="checkbox" style="width:auto;" ${p.out?"":"checked"} onchange="toggleOut('${p.code}',!this.checked)"></td>
+      <td class="no-print"><button class="btn sm" onclick="addByCode('${p.code}')">+</button></td></tr>`);
+  });
+}
+function toggleOut(code, val){
+  const p = DATA.products.find(x=>x.code===code); if(p) p.out = val;
+  renderProd();
+}
+["pq","pSrc","pCat"].forEach(id => $(id).oninput = () => { if(id==="pSrc") renderProdCats(); renderProd(); });
+
+/* services tab */
+function renderServ(){
+  const s = S();
+  const tb = $("servTbl").querySelector("tbody"); tb.innerHTML = "";
+  let cur = "";
+  DATA.services.forEach(v => {
+    if(v.cat!==cur){ cur=v.cat; tb.insertAdjacentHTML("beforeend",`<tr><td colspan="6" class="cat-td">${cur}</td></tr>`); }
+    tb.insertAdjacentHTML("beforeend", `<tr>
+      <td>${v.code}</td><td>${v.name}</td>
+      <td class="num">${fmt(v.qqssiz)}</td><td class="num price">${fmt(Math.round(v.qqssiz*(1+s.qqs)))}</td>
+      <td>${v.time}</td><td class="no-print"><button class="btn sm" onclick="addByCode('${v.code}')">+</button></td></tr>`);
+  });
+  const ti = $("instTbl").querySelector("tbody"); ti.innerHTML = "";
+  DATA.install.forEach(i => {
+    ti.insertAdjacentHTML("beforeend", `<tr>
+      <td>${i.code}</td><td>${i.name}</td><td class="num">${i.usd}</td>
+      <td class="num">${i.usd_doc??"—"}</td><td class="num price">${fmt(i.usd*s.kurs)}</td>
+      <td class="no-print"><button class="btn sm" onclick="addByCode('${i.code}')">+</button>${i.usd_doc?` <button class="btn sm ghost" onclick="addByCode('${i.code}D')">+ ҳужжат</button>`:""}</td></tr>`);
+  });
+}
+
+/* settings sync */
+$("sKurs").onchange = () => { $("sKurs2").value = $("sKurs").value; renderAll(); };
+$("sKurs2").onchange = () => { $("sKurs").value = $("sKurs2").value; renderAll(); };
+["sQQS","sDisc","sRound"].forEach(id => $(id).onchange = renderAll);
+
+/* print */
+function printOrder(){
+  const d = $("cSana").value || new Date().toISOString().slice(0,10);
+  $("printMeta").innerHTML = `Сана: ${d} · Марказ: ${$("cMarkaz").value||"____________"} · Мижоз: ${$("cMijoz").value||"____________"} · Авто/VIN: ${$("cAvto").value||"____________"} · Курс: ${$("sKurs").value} сўм`;
+  window.print();
+}
+
+/* JSON */
+function exportJSON(){ $("jsonArea").value = JSON.stringify({settings:{kurs:+$("sKurs").value,qqs:+$("sQQS").value,disc:+$("sDisc").value,round:+$("sRound").value}, out:DATA.products.filter(p=>p.out).map(p=>p.code)}, null, 1); }
+function importJSON(){
+  try{
+    const o = JSON.parse($("jsonArea").value);
+    if(o.settings){ $("sKurs").value=o.settings.kurs; $("sKurs2").value=o.settings.kurs; $("sQQS").value=o.settings.qqs; $("sDisc").value=o.settings.disc; $("sRound").value=o.settings.round; }
+    if(Array.isArray(o.out)){ DATA.products.forEach(p=>p.out = o.out.includes(p.code)); }
+    renderAll();
+  }catch(e){ alert("JSON хато: "+e.message); }
+}
+
+function renderAll(){ renderProdCats(); renderProd(); renderServ(); renderCart(); doSearch(); }
+$("cSana").value = new Date().toISOString().slice(0,10);
+renderAll();
+</script>
+</body>
+</html>
